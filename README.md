@@ -104,12 +104,28 @@ CREATE DATABASE gorestfull OWNER admin;
 psql -U admin -d gorestfull -f database.sql
 ```
 
-### 4. Configure database connection
+### 4. Configure environment variables
 
-The database connection is already configured in `app/database.go` with your credentials:
+The application uses environment variables for configuration. Copy the example environment file and customize it:
 
-```go
-db, err := sql.Open("postgres", "postgres://admin:password123@localhost:5432/gorestfull?sslmode=disable")
+```bash
+cp .env.example .env
+```
+
+Edit the `.env` file with your database and server configuration:
+
+```bash
+# Database Configuration
+DB_HOST=localhost
+DB_PORT=5432
+DB_USER=admin
+DB_PASSWORD=your_password
+DB_NAME=gorestfull
+DB_SSLMODE=disable
+
+# Server Configuration
+SERVER_HOST=localhost
+SERVER_PORT=3001
 ```
 
 ### 5. Run the application
@@ -117,7 +133,7 @@ db, err := sql.Open("postgres", "postgres://admin:password123@localhost:5432/gor
 go run main.go
 ```
 
-The server will start on `http://localhost:3000`
+The server will start on `http://localhost:3001` (or whatever port you configured in `.env`)
 
 ## API Endpoints
 
@@ -411,29 +427,31 @@ CREATE INDEX idx_name ON category (name);
 
 ## Configuration
 
+The application uses environment variables for configuration. Create a `.env` file based on `.env.example`:
+
+### Environment Variables
+
+```bash
+# Database Configuration
+DB_HOST=localhost          # Database host
+DB_PORT=5432              # Database port
+DB_USER=admin             # Database username
+DB_PASSWORD=your_password # Database password
+DB_NAME=gorestfull        # Database name
+DB_SSLMODE=disable        # SSL mode for PostgreSQL
+
+# Server Configuration
+SERVER_HOST=localhost     # Server host
+SERVER_PORT=3001         # Server port
+```
+
 ### Database Configuration
 
-Edit `app/database.go` to modify database connection settings:
-
-```go
-func NewDB() *sql.DB {
-    // PostgreSQL connection string format
-    // postgres://username:password@host:port/database?sslmode=disable
-    db, err := sql.Open("postgres", "postgres://username:password@localhost:5432/database?sslmode=disable")
-    // ... rest of configuration
-}
-```
+The database connection is automatically configured using the environment variables above. The connection string is built dynamically in `app/database.go`.
 
 ### Server Configuration
 
-Edit `main.go` to modify server settings:
-
-```go
-server := &http.Server{
-    Addr:    ":8080",  // Change port
-    Handler: router,
-}
-```
+The server automatically uses the `SERVER_HOST` and `SERVER_PORT` environment variables. Default values are provided if not specified.
 
 ## Development
 
