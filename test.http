@@ -1,0 +1,93 @@
+### GET request to example server
+GET http://localhost:3001/api/categories
+Accept: application/json
+
+###
+
+### POST create new category first
+POST http://localhost:3001/api/categories
+Content-Type: application/json
+
+{
+  "name": "Electronics"
+}
+
+###
+
+### GET category by ID (after creation)
+GET http://localhost:3001/api/categories/1
+Accept: application/json
+
+###
+
+### PUT update category (now that it exists)
+PUT http://localhost:3001/api/categories/2
+Content-Type: application/json
+
+{
+  "id": 3,
+  "name": "Updated Electronics 2"
+}
+
+###
+
+### GET category after update to verify
+GET http://localhost:3001/api/categories/1
+Accept: application/json
+
+###
+
+### DELETE category
+DELETE http://localhost:3001/api/categories/1
+Accept: application/json
+
+###
+
+### POST create another category (for testing)
+POST http://localhost:3001/api/categories
+Content-Type: application/json
+
+{
+  "name": "Books"
+}
+
+###
+
+### GET all categories after creation
+GET http://localhost:3001/api/categories
+Accept: application/json
+
+###
+
+### GET non-existent category (should return 404)
+GET http://localhost:3001/api/categories/999
+Accept: application/json
+
+###
+
+### POST invalid category (empty name - should return validation error)
+POST http://localhost:3001/api/categories
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+###
+
+### PUT update non-existent category
+PUT http://localhost:3001/api/categories/999
+Content-Type: application/json
+
+{
+  "id": 999,
+  "name": "Non-existent Category"
+}
+
+###
+
+### DELETE non-existent category
+DELETE http://localhost:3001/api/categories/999
+Accept: application/json
+
+###
