@@ -28,17 +28,28 @@ func main() {
 	// Initialize validator
 	validate := validator.New()
 
-	// Initialize repository
+	// ==================== DEPENDENCY INJECTION ====================
+	// Urutan: Repository -> Service -> Controller -> Router
+	// Setiap layer hanya tahu tentang interface, bukan implementasi konkret
+
+	// Initialize repositories
 	categoryRepository := repository.NewCategoryRepositoryImpl()
+	productRepository := repository.NewProductRepositoryImpl()
 
-	// Initialize service
+	// Initialize services
+	// Service butuh: Repository, DB, Validator
 	categoryService := service.NewCategoryServiceImpl(categoryRepository, db, validate)
+	productService := service.NewProductServiceImpl(productRepository, categoryRepository, db, validate)
+	// ProductService juga butuh CategoryRepository untuk validasi category_id
 
-	// Initialize controller
+	// Initialize controllers
+	// Controller hanya butuh: Service (tidak tahu tentang DB atau Repository)
 	categoryController := controller.NewCategoryControllerImpl(categoryService)
+	productController := controller.NewProductControllerImpl(productService)
 
 	// Initialize router
-	router := app.NewRouter(categoryController)
+	// Router terima semua controllers dan mapping ke routes
+	router := app.NewRouter(categoryController, productController)
 
 	// Get server configuration from environment variables
 	serverHost := getEnv("SERVER_HOST", "localhost")
@@ -52,12 +63,22 @@ func main() {
 	}
 
 	fmt.Printf("Server starting on http://%s\n", serverAddr)
-	fmt.Println("API endpoints:")
-	fmt.Println("GET    /api/categories     - Get all categories")
-	fmt.Println("GET    /api/categories/:id - Get category by ID")
-	fmt.Println("POST   /api/categories     - Create new category")
-	fmt.Println("PUT    /api/categories/:id - Update category")
-	fmt.Println("DELETE /api/categories/:id - Delete category")
+	fmt.Println("\n========================================")
+	fmt.Println("         API ENDPOINTS")
+	fmt.Println("========================================")
+	fmt.Println("\nCategory Endpoints:")
+	fmt.Println("  GET    /api/categories     - Get all categories")
+	fmt.Println("  GET    /api/categories/:id - Get category by ID")
+	fmt.Println("  POST   /api/categories     - Create new category")
+	fmt.Println("  PUT    /api/categories/:id - Update category")
+	fmt.Println("  DELETE /api/categories/:id - Delete category")
+	fmt.Println("\nProduct Endpoints:")
+	fmt.Println("  GET    /api/products       - Get all products")
+	fmt.Println("  GET    /api/products/:id   - Get product by ID")
+	fmt.Println("  POST   /api/products       - Create new product")
+	fmt.Println("  PUT    /api/products/:id   - Update product")
+	fmt.Println("  DELETE /api/products/:id   - Delete product")
+	fmt.Println("\n========================================\n")
 
 	log.Fatal(server.ListenAndServe())
 }
